@@ -96,6 +96,9 @@ frame_rate = 60
 # present_filter = bilinear
 
 # skip_movies = off
+# Play story movies in the stage itself with its own models, where there is a
+# scene for one (so far Gooper Blooper breaking out, Ricco Harbor episode 1).
+# live_cutscenes = off
 # Start at the title: no Nintendo and Dolby logos or opening movie (A skips
 # each of them anyway).
 # skip_intro = off

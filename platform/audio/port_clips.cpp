@@ -1,4 +1,5 @@
-// Short sound clips of the port's own (not the game's sound engine's): 16-bit mono PCM at any rate,
+// Short sound clips of the port's own (not the game's sound engine's): 16-bit mono PCM at any rate
+// (or stereo, a movie's sound track for the scene played in its place: port_clip_play_stereo),
 // played on top of the game's mix as each audio DMA block starts (platform/audio/ai.cpp, next to
 // the streamed music), at the sound effects' volume (dsp_mixer.h). A few at once; a new one when
 // all are busy takes the place of the oldest. Played for mods (audio->play_clip,
@@ -18,6 +19,7 @@ struct Voice {
 	double step; // the clip's samples a frame of output
 	double at;   // where it is
 	int gain;    // 256 = as recorded
+	int stereo;  // 1: left and right interleaved (frames of two)
 	unsigned age;
 };
 
@@ -31,7 +33,20 @@ std::mutex g_mu;
 
 // Play a clip (16-bit mono PCM, `frames` long at `rate`), louder or softer by gain (1 as recorded).
 // The clip's memory must last (a constant).
-extern "C" void port_clip_play(const short* pcm, int frames, int rate, float gain)
+static void play(const short* pcm, int frames, int rate, float gain, int stereo);
+extern "C" void port_clip_play(const short* pcm, int frames, int rate, float gain) { play(pcm, frames, rate, gain, 0); }
+// The same of a stereo clip: left and right interleaved, `frames` of them.
+extern "C" void port_clip_play_stereo(const short* lr, int frames, int rate, float gain) { play(lr, frames, rate, gain, 1); }
+// Stops a clip that is playing, by its memory.
+extern "C" void port_clip_stop(const short* pcm)
+{
+	std::lock_guard<std::mutex> lk(g_mu);
+	for (int i = 0; i < kVoices; i++)
+		if (g_voices[i].pcm == (const int16_t*)pcm)
+			g_voices[i].pcm = 0;
+}
+
+static void play(const short* pcm, int frames, int rate, float gain, int stereo)
 {
 	if (!pcm || frames <= 0 || rate <= 0)
 		return;
@@ -50,6 +65,7 @@ extern "C" void port_clip_play(const short* pcm, int frames, int rate, float gai
 	v->step   = (double)rate / (double)g_rate;
 	v->at     = 0.0;
 	v->gain   = (int)(gain * 256.0f);
+	v->stereo = stereo;
 	v->age    = ++g_age;
 }
 
@@ -70,10 +86,12 @@ extern "C" void port_clip_mix(int16_t* lr, size_t frames, uint32_t outRate)
 				break;
 			}
 			const double f = v.at - j;
-			int32_t s      = (int32_t)(v.pcm[j] + (v.pcm[j + 1] - v.pcm[j]) * f);
-			s              = (int32_t)((int64_t)s * v.gain >> 8);
-			s              = (int32_t)((int64_t)s * sfx >> 15);
 			for (int c = 0; c < 2; c++) {
+				const int16_t* p = v.stereo ? v.pcm + j * 2 + c : v.pcm + j;
+				const int next   = v.stereo ? 2 : 1;
+				int32_t s        = (int32_t)(p[0] + (p[next] - p[0]) * f);
+				s                = (int32_t)((int64_t)s * v.gain >> 8);
+				s                = (int32_t)((int64_t)s * sfx >> 15);
 				int32_t m = lr[i * 2 + c] + s;
 				lr[i * 2 + c] = (int16_t)(m > 32767 ? 32767 : m < -32768 ? -32768 : m);
 			}

@@ -91,6 +91,7 @@ Options can be kept in [`settings.txt`](settings.txt) (`resolution = 2`, `textur
 | Option | Effect |
 | --- | --- |
 | `SMS_SKIP_MOVIES=1` | skip cutscenes; keep portal animations playing |
+| `SMS_LIVE_CUTSCENES=1` | play the story movies there are scenes for in the stage, with its own models (one so far; [ext/livecutscene](ext/livecutscene/README.md)) |
 | `SMS_SKIP_INTRO=1` | start at the title: no Nintendo and Dolby logos or opening movie (A skips each of them anyway; a game joining a multiplayer game skips them and the title too) |
 | `SMS_ECLIPSE_SUNSHINE_MOVIES=PATH` | Super Mario Eclipse: play the ten movies it kept from Sunshine from this Sunshine disc, at Sunshine's quality (default: the one in `rom/`; `0` for Eclipse's copies; [docs/ECLIPSE.md](docs/ECLIPSE.md)) |
 | `SMS_LANGUAGE=fr` | play in French, German (`de`), Spanish (`es`), Italian (`it`) or Polish (`pl`) instead of English (`en`, the default), with that [language pack](#languages) installed |
@@ -249,7 +250,7 @@ Changes apply at once, behind the menu. They are the options of the same names i
 
 - **Graphics:** a preset (Low, Medium, High, Ultra, as in the launcher), resolution, anti-aliasing, FXAA, anisotropic filtering, sharpening, the upscaler and its quality, HD textures and how they load, shader warm-up and the heat-wave effect.
 - **Display:** fullscreen, its type, resolution and monitor, screen format, screen icons at the edges, aspect ratio, brightness, colour correction (colour space, TV gamma and display gamma), frame rate, V-Sync, the performance overlay, and HDR with its settings (HDR can be turned on only where Windows HDR is on for the display).
-- **Gameplay:** skipping cutscenes, volume, separate music and sound effect volumes (`SMS_MUSIC_VOLUME`, `SMS_SFX_VOLUME`, or `music_volume` and `sfx_volume` in `settings.txt`; music is every tune the game's music sequences play, jingles included, and movie sound, and everything else is sound effects), the camera (invert, free camera, speed) and mouse look and its sensitivity.
+- **Gameplay:** skipping cutscenes, live cutscenes (`live_cutscenes`; story movies played in the stage, one so far), volume, separate music and sound effect volumes (`SMS_MUSIC_VOLUME`, `SMS_SFX_VOLUME`, or `music_volume` and `sfx_volume` in `settings.txt`; music is every tune the game's music sequences play, jingles included, and movie sound, and everything else is sound effects), the camera (invert, free camera, speed) and mouse look and its sensitivity.
 - **Controls:** soft trigger depth, rumble strength, and the button prompts and the controller they follow.
 - **HUD:** Hide HUD hides the game's HUD, the parts switched on below it (the coin, Shine, blue coin, lives and red coin counters, the health meter, FLUDD's water gauge): only from the picture, so the HUD's animations, sounds and FLUDD's messages carry on, and the counters' sparkles go with them. While the pause menu is up the HUD shows, so the counters can be read there, and it hides again as the menu closes. **H** (`HUD_TOGGLE` in `bindings.txt`) switches Hide HUD while playing. The launcher has no such settings, so they are kept in `hud.txt` beside the memory card's folder (`%APPDATA%\sms-port` on Windows).
 

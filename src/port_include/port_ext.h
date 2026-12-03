@@ -304,6 +304,12 @@ typedef struct PortExtension {
 	// (a TMActorKeeper's model data keeper) or a file in that folder, or
 	// null for the object's own. The first that names one wins.
 	const char* (*objectModel)(void* object, void* keeper, const char* name);
+	// The stage asks for streaming movie `movie` (0 to 19,
+	// TMovieDirector::getStreamMovieName) and the stage that follows it
+	// (TMarDirector::fireStreamingMovie): return 1 to leave both out. The
+	// extension then plays the movie its own way (a scene in the stage) and
+	// leaves the stage itself (setNextStage). The first to take it wins.
+	int (*streamingMovie)(int movie);
 } PortExtension;
 
 // shineTouch's answers
@@ -469,6 +475,7 @@ void port_ext_map_event(void* event);
 int port_ext_object_stomp(void* object, void* mario);
 void port_ext_scene_loaded(void);
 int port_ext_draw_stage(void* director, void* graphics);
+int port_ext_streaming_movie(int movie);
 // TApplication's APP_STATE_GAMEPLAY, before its opening movie check:
 // `afterMovie` 1 on the pass that follows the stage's opening movie (the same
 // load: chooseStageLoad and stageLoading are not asked again).
@@ -509,7 +516,8 @@ void port_ext_shape_tint_end(void);
 
 // ------------------------------------------------------------------ the HUD
 // Parts of the game's own HUD (TGCConsole2) left out of its drawing. Each
-// owner (multiplayer's SMS_CMD_HUD, the mod API's game->set_hud_hidden) says
+// owner (multiplayer's SMS_CMD_HUD, the mod API's game->set_hud_hidden, a live
+// cutscene) says
 // which parts it hides; the game hides the union, with the settings menu's
 // HUD page's (port_hud_settings.h, asked every draw). A part is hidden for the
 // HUD's draw only and put back after it (ext/core/game/port_hud.cpp), so the
@@ -523,7 +531,7 @@ void port_ext_shape_tint_end(void);
 #define PORT_HUD_LIVES      32u
 #define PORT_HUD_RED_COINS  64u
 #define PORT_HUD_ALL        0xFFFFu
-enum { PORT_HUD_BY_MULTIPLAYER = 0, PORT_HUD_BY_MODS = 1, PORT_HUD_OWNERS = 2 };
+enum { PORT_HUD_BY_MULTIPLAYER = 0, PORT_HUD_BY_MODS = 1, PORT_HUD_BY_CUTSCENE = 2, PORT_HUD_OWNERS = 3 };
 void port_hud_set_hidden(int owner, unsigned mask);
 // The union: every owner's parts (and, while port_hud_set_drawn draws only
 // some, the others).

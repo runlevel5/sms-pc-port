@@ -1,0 +1,16 @@
+Reason: port: extensions (ext/, port_ext.h): a streaming movie asked of the stage (TMarDirector::fireStreamingMovie) may be played by an extension instead
+--- a/src/System/MarDirectorEvent.cpp
++++ b/src/System/MarDirectorEvent.cpp
+@@ -364,6 +364,12 @@
+ // seven movie stores plus the flag-manager binder at the first setBool.
+ void TMarDirector::fireStreamingMovie(u8 param_1)
+ {
++#ifdef TARGET_PC
++	// An extension may play this movie its own way (a scene in the stage);
++	// it then leaves the stage itself.
++	if (port_ext_streaming_movie(param_1))
++		return;
++#endif
+ 	switch (param_1) {
+ 	case 0:
+ 		if (!checkUnk4CFlag(0x100)) {

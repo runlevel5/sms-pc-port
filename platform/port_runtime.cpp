@@ -68,6 +68,10 @@ int port_disc_explicit = 0;
 // SMS_SKIP_MOVIES=1 skips cutscenes; looping world textures still play (0016).
 extern "C" int port_skip_movies;
 int port_skip_movies = 0;
+// SMS_LIVE_CUTSCENES=1 plays the story movies there are scenes for in the stage itself, with its
+// own models (ext/livecutscene), instead of as their videos.
+extern "C" int port_live_cutscenes;
+int port_live_cutscenes = 0;
 // SMS_SKIP_INTRO=1 starts at the title: no Nintendo and Dolby logos, no
 // opening movie (zz-movie-skip-02).
 extern "C" int port_skip_intro;
@@ -853,6 +857,7 @@ static const struct {
 	{ "present_filter", "SMS_PRESENT_FILTER" }, // bilinear, sharp, nearest, fsr or nis
 	{ "fsr_mode", "SMS_FSR_MODE" }, // with fsr or nis: native, quality, balanced, performance or ultraperformance
 	{ "skip_movies", "SMS_SKIP_MOVIES" },
+	{ "live_cutscenes", "SMS_LIVE_CUTSCENES" }, // movies as scenes in the stage, where there is one (ext/livecutscene)
 	{ "skip_intro", "SMS_SKIP_INTRO" }, // straight to the title: no logos or opening movie
 	{ "heat_haze", "SMS_HEAT_HAZE" }, // the heat-wave shimmer, on by default
 	{ "pause_tracker", "SMS_PAUSE_TRACKER" }, // the pause menu's Shine and blue coin tracker, on by default
@@ -980,6 +985,8 @@ extern "C" void port_init(int argc, char** argv)
 	pick_glx_vendor();
 	if (const char* m = getenv("SMS_SKIP_MOVIES"))
 		port_skip_movies = *m && strcmp(m, "0") != 0;
+	if (const char* l = getenv("SMS_LIVE_CUTSCENES"))
+		port_live_cutscenes = *l && strcmp(l, "0") != 0;
 	if (const char* i = getenv("SMS_SKIP_INTRO"))
 		port_skip_intro = *i && strcmp(i, "0") != 0;
 	if (const char* p = getenv("SMS_PRECISE_TIMER"))
@@ -1052,6 +1059,11 @@ const char* off_on_name(int i) { return i ? "On" : "Off"; }
 int skip_movies_get() { return port_skip_movies != 0; }
 int skip_movies_set(int v) { port_skip_movies = v != 0; return 1; }
 
+// ext/livecutscene tests port_live_cutscenes as a movie is asked for, so a change counts from the
+// next one.
+int live_cutscenes_get() { return port_live_cutscenes != 0; }
+int live_cutscenes_set(int v) { port_live_cutscenes = v != 0; return 1; }
+
 // TShimmer::perform (zzz-heat-haze-01) tests port_heat_haze every frame.
 int heat_haze_get() { return port_heat_haze != 0; }
 int heat_haze_set(int v) { port_heat_haze = v != 0; return 1; }
@@ -1101,6 +1113,9 @@ const PortSetting kRuntimeSettings[] = {
 	{ "skipMovies", PORT_SETTINGS_PAGE_GAMEPLAY, 20, "Skip Cutscenes",
 	  "Skips story movies. Movies playing in the world, like the plaza's, still play.", 0, NULL, off_on_count,
 	  off_on_name, skip_movies_get, skip_movies_set },
+	{ "liveCutscenes", PORT_SETTINGS_PAGE_GAMEPLAY, 21, "Live Cutscenes",
+	  "Plays story movies in the stage with its own models. One so far, Ricco Harbor.", 0, NULL,
+	  off_on_count, off_on_name, live_cutscenes_get, live_cutscenes_set },
 	{ "frameRate", PORT_SETTINGS_PAGE_DISPLAY, 80, "Frame Rate",
 	  "Gameplay frames per second, from the next area. 120 only if started at 120.", 1, NULL, frame_rate_count,
 	  frame_rate_name, frame_rate_get, frame_rate_set },

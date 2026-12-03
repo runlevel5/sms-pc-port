@@ -78,6 +78,7 @@ An extension fills in a `PortExtension` with the hooks it needs, leaving the res
 | `talk` | a talk with an NPC starts or ends (`TMarDirector::updateGameMode`), or shows a message (`TTalk2D2::setMessageID`) | change the message |
 | `demoCameraEnd` | a camera cutscene the director queued is over | note it |
 | `gameSaved` | the save file is written (`TCardSave`'s pause menu save and prompt, auto save) | note it |
+| `streamingMovie` | the stage asks for a streaming movie and the stage after it (`TMarDirector::fireStreamingMovie`) | return 1 to leave both out and play it as a scene in the stage instead, then leave the stage itself ([live cutscenes](livecutscene/README.md)) |
 | `timer` | the HUD's timer starts, stops (`TGCConsole2::startMoveTimer`, `stopMoveTimer`) or a countdown runs out (`setTimer`) | note it |
 | `scriptCall` | a stage's event script calls one of the game's functions (`TSpcInterp::dispatchBuiltin*`) | note it |
 | `mapEvent` | one of the stage's map events is set off (`TMapEvent::perform`: its goop cleaned) | note it |

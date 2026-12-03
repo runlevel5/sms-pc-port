@@ -1,0 +1,28 @@
+Reason: port: extensions (ext/): the live cutscene (ext/livecutscene) draws Gooper Blooper's tentacles thicker in the shots where the movie's are
+--- a/src/Enemy/bgtentacle.cpp
++++ b/src/Enemy/bgtentacle.cpp
+@@ -75,6 +75,10 @@
+ 	return actor->getModel();
+ }
+ 
++#ifdef TARGET_PC
++extern "C" float port_bg_tentacle_thick; // 1 but in a live cutscene (ext/livecutscene)
++#endif
++
+ void TBGTentacleMtxCalc::calc(u16 param_1)
+ {
+ 	int uVar9 = BGTentacleGetJointNum(
+@@ -219,6 +223,13 @@
+ 		local_80.scale(2.0f);
+ 	}
+ 
++#ifdef TARGET_PC
++	// An extension may draw the boss's tentacles thicker (ext/livecutscene,
++	// for its scene after the movie's): across, not along.
++	local_74.scale(port_bg_tentacle_thick);
++	local_80.scale(port_bg_tentacle_thick);
++#endif
++
+ 	MtxPtr dst = mOwner->getUnk2C()->getModel()->getAnmMtx(param_1);
+ 
+ 	dst[0][0] = local_68.x;

@@ -439,6 +439,12 @@ extern "C" int port_ext_draw_stage(void* director, void* graphics)
 	return 0;
 }
 
+extern "C" int port_ext_streaming_movie(int movie)
+{
+	EACH(streamingMovie) if (s_ext[i]->streamingMovie(movie)) return 1;
+	return 0;
+}
+
 // ------------------------------------------------------------------ one model's tint
 
 extern "C" void GXPC_SetObjectTint(uint32_t rgba) __attribute__((weak));
